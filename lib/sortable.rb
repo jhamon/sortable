@@ -22,7 +22,7 @@ module Sortable
 
       each_index do |idx|
         next if idx == last_index
-        if blk.call(arr[idx], arr[idx+1]) == 1
+        if blk.call(arr[idx], arr[idx+1]) > 0
           arr[idx], arr[idx+1] = arr[idx+1], arr[idx]
           swap_made = true
         end
@@ -35,11 +35,6 @@ module Sortable
   def insertion_sort(&blk)
     blk ||= Proc.new { |pivot_val, compare_val| pivot_val <=> compare_val }
     arr = self.dup
-
-    def swap_needed_at_index?(index, pivot, arr, blk)
-        return (blk.call(pivot, arr[index]) != 1) &&
-          (index == 0 || blk.call(pivot, arr[index - 1]) != -1) 
-    end
 
     each_with_index do |pivot, pivot_idx|
       (0...pivot_idx).reverse_each do |compare_idx|
@@ -68,22 +63,6 @@ module Sortable
   def quicksort(arr=nil, &blk)
     blk ||= Proc.new { |pivot, element| pivot <=> element }
 
-    def split(array, pivot, blk)
-      left, equal, right = [], [], []
-      array.each do |element|
-        case blk.call(pivot, element)
-        when 0
-          equal << element
-        when 1
-          left << element
-        when -1
-          right << element
-        end
-      end
-
-      [left, equal, right]
-    end
-
     arr = self.dup if arr.nil?
     return arr if arr.length < 2
 
@@ -98,9 +77,30 @@ module Sortable
 
       until left.empty? or right.empty?
         merged <<
-         ((blk.call(left.first, right.first)) == 1 ? right.shift : left.shift)
+         ((blk.call(left.first, right.first)) > 0 ? right.shift : left.shift)
       end
 
       merged + left + right
+    end
+
+    def swap_needed_at_index?(index, pivot, arr, blk)
+      (blk.call(pivot, arr[index]) <= 0) &&
+        (index == 0 || blk.call(pivot, arr[index - 1]) >= 0)
+    end
+
+    def split(array, pivot, blk)
+      left, equal, right = [], [], []
+      array.each do |element|
+        cmp = blk.call(pivot, element)
+        if cmp == 0
+          equal << element
+        elsif cmp > 0
+          left << element
+        else
+          right << element
+        end
+      end
+
+      [left, equal, right]
     end
 end
