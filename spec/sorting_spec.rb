@@ -64,6 +64,11 @@ describe "Sorting algorithms" do
         sort_proc = Proc.new { |el1, el2| el2 <=> el1 }
         expect(shuffled_array.send(sort_method, &sort_proc)).to eq(shuffled_array.sort.reverse)
       end
+
+      it "accepts a block returning arbitrary signed integers" do
+        sort_proc = Proc.new { |el1, el2| el1 - el2 }
+        expect(shuffled_array.send(sort_method, &sort_proc)).to eq(shuffled_array.sort)
+      end
     end
   end
 end
